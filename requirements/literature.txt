@@ -1,0 +1,18 @@
+# Revisão de literatura (notebooks/literatura/). Ambiente separado: não precisa de torch
+# e usa versões mais novas de matplotlib/seaborn que conflitam com base.txt.
+#   pip install -r requirements/literature.txt
+
+pandas>=2.0.0
+numpy>=1.24.0,<2.0
+openpyxl>=3.1.2
+requests
+matplotlib>=3.10.0      # usado no script de unificação (gráfico de contagem por base)
+seaborn>=0.13.2
+ipython>=8.18.0
+ipywidgets>=8.1.0
+
+# Busca e unificação/dedup de exports Scopus, WoS, PubMed, Embase, IEEE
+findpapers==0.6.7
+rispy>=0.10.0           # parser de arquivos .ris (Scopus, WoS, Embase, IEEE Xplore)
+biopython>=1.87         # parser de .nbib/MEDLINE (PubMed)
+rapidfuzz>=3.14.0       # fuzzy matching de títulos para deduplicação

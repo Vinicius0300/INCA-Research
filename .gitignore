@@ -1,0 +1,37 @@
+# ---------- Dados (ficam no Drive do INCA / localmente, nunca no git) ----------
+data/videos/
+data/diff_videos/
+data/video_frame/
+data/frames/
+data/frames_augmentation/
+data/images/
+data/rotulos/
+data/model_weights/
+data/training_runs/
+data/resultados/
+data/vis/
+data/artigos/
+data/relabeling/revisados/
+
+# Dado sensível: gerado localmente a partir dos caminhos originais do INCA
+data/metadados/patients_metadata.csv
+
+# ---------- Saídas e figuras ----------
+figs/
+fig/
+*.png
+*.tif
+*.tiff
+optuna_trials/
+
+# ---------- Ambiente ----------
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.claude/settings.local.json
+
+# ---------- Sistema ----------
+.DS_Store
+Thumbs.db

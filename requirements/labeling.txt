@@ -1,0 +1,7 @@
+# Ferramenta de re-rotulagem (src/labeling/label_correction.py, napari).
+# Inclui o ambiente principal, porque src.labeling importa src.utils (torch, kornia).
+#   pip install -r requirements/labeling.txt
+-r base.txt
+
+napari[pyqt5]>=0.4.18
+tifffile>=2023.1.1
