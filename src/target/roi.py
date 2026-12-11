@@ -1,8 +1,5 @@
 import math
-import numpy as np
 import torch
-from PIL import Image, ImageDraw
-import torchvision.transforms as T
 
 def generate_roi_from_points(points, img_height, img_width):
     """

@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
-from typing import Dict, Tuple, Callable
+from typing import Dict, Tuple
 
 from src.training.config import TrainingConfig
 from src.training.loss import LossCalculator

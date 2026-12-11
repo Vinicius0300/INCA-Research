@@ -3,7 +3,6 @@ import re
 import os
 import pickle
 from pathlib import Path
-from typing import Dict, Callable
 
 from src.training.config import TrainingConfig
 from src.training.loss import LossCalculator

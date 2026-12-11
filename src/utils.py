@@ -27,8 +27,12 @@ def get_script_directory() -> str:
 def get_project_root_directory() -> str:
     '''Get the root directory of the project: the parent of the src/ folder.
 
-    Não depende do nome da pasta do repositório (antes era fixado em PROJECT_NAME).
+    Does not depend on the repository folder name. Set the INCA_ROOT environment
+    variable to override it (e.g. when data lives outside the source tree).
     '''
+    env_root = os.environ.get("INCA_ROOT")
+    if env_root:
+        return os.path.abspath(env_root)
     return os.path.dirname(get_script_directory())
 
 def get_script_relative_path(relative_path: str) -> str:
@@ -44,8 +48,11 @@ def resolve_dataframe_path(row:pd.DataFrame):
 
 def resolve_path(path: str) -> str:
     root = get_project_root_directory()
-    clean = path.replace("..\\", "").replace("../", "")
-    return os.path.join(root, clean)
+    # Aceita caminhos salvos no Windows ("..\\data\\videos") ou no Linux ("../data/videos")
+    clean = path.replace("\\", "/")
+    while clean.startswith("../"):
+        clean = clean[3:]
+    return os.path.normpath(os.path.join(root, clean))
 
 def avalia_status_GPU():
     print("\n" + "="*50)

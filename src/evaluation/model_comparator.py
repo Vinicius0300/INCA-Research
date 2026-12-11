@@ -210,8 +210,8 @@ class ModelComparator:
             return f"Architecture: Two-Stage ResNet\nLoss: —\nModel Details: Dois Estágios{fold_str}\n"
 
         # Limpar e quebrar o caminho (modelo single-stage)
-        clean_path = path.replace('data\\model_weights\\', '').replace('.pth', '')
-        parts = clean_path.split('\\')
+        clean_path = normalized.replace('data/model_weights/', '').replace('.pth', '')
+        parts = clean_path.split('/')
 
         # Extrair componentes (ex: UNet_ImageNet)
         arch = parts[0].replace('_', ' ')

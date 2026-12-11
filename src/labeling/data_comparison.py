@@ -1,8 +1,6 @@
 import pandas as pd
 import os
 import numpy as np
-import random
-import torch
 import math
 import matplotlib.pyplot as plt
 from scipy import stats
@@ -10,12 +8,8 @@ import cv2
 import operator
 import seaborn as sns
 
-from src.data_extraction.labels import get_label_metadata
-from src.data_extraction.attributions import get_attributions_metadata
-from src.data_extraction.video_frame import create_video_frame_metadata_from_label_and_attributions
-from src.create_folders import get_frame_from_video
+from src.video import get_frame_from_video
 from src.target.points import load_points
-from src.labeling.data_comparison import *
 
 
 
@@ -23,10 +17,10 @@ from src.labeling.data_comparison import *
 def check_mask_resolution(video_frame, label_folder, video_folder, video_id, frame_id):
     path_label = os.path.join(label_folder, "Mask.tif")
     path_video = os.path.join(video_folder, f"{video_id}.avi")
-    
+
     frame = get_frame_from_video(path_video, int(frame_id))
     mask = cv2.imread(path_label)
-    
+
     if frame is None:
         raise Exception("Frame não encontrado\n\t"
                         f"Frame: {video_frame}\n\t" \
@@ -49,9 +43,13 @@ def check_point_position(video_frame, label_folder, video_folder, video_id, fram
     path_video = os.path.join(video_folder, f"{video_id}.avi")
 
     frame = get_frame_from_video(path_video, int(frame_id))
+    if frame is None:
+        raise RuntimeError("Frame não encontrado\n\t"
+                           f"Frame: {video_frame}\n\t"
+                           f"Video Path: {path_video}")
     points = load_points(label_folder, "Results.csv")
     h, w, _ = frame.shape
-    
+
     for point in points:
         if h <= point[0] or w <= point[1]:
             print(f"\nPosição de Ponto Inválida\n\t" \
@@ -165,9 +163,13 @@ def plot_coherence_points(df_video_frame, video_folder, output_folder = ""):
 
     path_video = os.path.join(video_folder, f"{video_id}.avi")
     frame = get_frame_from_video(path_video, int(frame_id))
-    
+    if frame is None:
+        raise RuntimeError("Frame não encontrado\n\t"
+                           f"Frame: {video_frame}\n\t"
+                           f"Video Path: {path_video}")
+
     fig, ax = plt.subplots(1,n_rotuladores+1, figsize=(5*(n_rotuladores+1),5))
-    
+
     # Plot por Rotulador
     all_points = []
     all_labelers = []
@@ -183,18 +185,18 @@ def plot_coherence_points(df_video_frame, video_folder, output_folder = ""):
 
             ax[i].scatter(points[:, 0], points[:, 1], color=colors[i], marker='o', s=5, linewidths=1)
             ax[i].plot(points[:, 0], points[:, 1], color=colors[i], lw=1, alpha = 0.3)
-            ax[i].text(ponto_medio[0] + 10, ponto_medio[1], f'{distance:.1f} px', 
+            ax[i].text(ponto_medio[0] + 10, ponto_medio[1], f'{distance:.1f} px',
                        color=colors[i], fontweight='bold', fontsize=12)
             all_points.append(points)
             all_labelers.append(labeler)
             all_distance.append(distance)
         else:
-            ax[i].text(frame.shape[1]/2, frame.shape[0]/2, 'NÃO ROTULADO', 
+            ax[i].text(frame.shape[1]/2, frame.shape[0]/2, 'NÃO ROTULADO',
                        color='red', fontweight='bold', fontsize=20, ha='center', va='center')
         ax[i].axis("off")
         ax[i].set_title(f"{labeler} - {video_frame}")
 
-    # Plot Geral 
+    # Plot Geral
     ax[n_rotuladores].imshow(frame)
     for i in range(len(all_points)):
         points = all_points[i]
@@ -204,13 +206,13 @@ def plot_coherence_points(df_video_frame, video_folder, output_folder = ""):
     ax[n_rotuladores].axis("off")
     ax[n_rotuladores].set_title("Sobreposição de Pontos")
     ax[n_rotuladores].legend()
-    
+
     plt.tight_layout()
     if output_folder:
         plt.savefig(os.path.join(output_folder, video_frame + ".png"))
     plt.show()
-    
-    return 
+
+    return
 
 # Visualização Marcações de Máscaras
 def plot_coherence_masks(df_video_frame, video_folder, output_dir = "", alpha=0.4):
@@ -223,18 +225,22 @@ def plot_coherence_masks(df_video_frame, video_folder, output_dir = "", alpha=0.
 
     path_video = os.path.join(video_folder, f"{video_id}.avi")
     frame = get_frame_from_video(path_video, int(frame_id))
-    
+    if frame is None:
+        raise RuntimeError("Frame não encontrado\n\t"
+                           f"Frame: {video_frame}\n\t"
+                           f"Video Path: {path_video}")
+
     fig, ax = plt.subplots(1, n_rotuladores + 1, figsize=(5 * (n_rotuladores + 1), 5))
-    
+
     all_masks = []
     all_labelers = []
 
     for i in range(n_rotuladores):
         df_rotulador = df_video_frame.iloc[i]
         labeler = df_rotulador['labeler']
-        
+
         ax[i].imshow(frame, cmap='gray')
-        
+
         if df_rotulador["has_mask"]:
 
             path_label = os.path.join(df_rotulador["file_path"], "Mask.tif")
@@ -258,7 +264,7 @@ def plot_coherence_masks(df_video_frame, video_folder, output_dir = "", alpha=0.
         else:
             ax[i].text(frame.shape[1]/2, frame.shape[0]/2, 'SEM MÁSCARA', 
                        color='red', fontweight='bold', fontsize=20, ha='center', va='center')
-        
+
         ax[i].axis("off")
         ax[i].set_title(f"{labeler} - {video_frame}")
 
@@ -270,10 +276,10 @@ def plot_coherence_masks(df_video_frame, video_folder, output_dir = "", alpha=0.
         mask_rgba[..., :3] = rgb
         mask_rgba[..., 3] = (mask > 0) * alpha
         ax[n_rotuladores].imshow(mask_rgba, label=all_labelers[i])
-        
+
     ax[n_rotuladores].axis("off")
     ax[n_rotuladores].set_title("Sobreposição de Máscaras")
-    
+
     if output_dir:
         plt.savefig(os.path.join(output_dir,video_frame + ".png"))
     plt.show()
@@ -293,6 +299,10 @@ def metric_coherence_points(df, folder_video):
             row = {}
             path_video = os.path.join(folder_video, f'{df_video_frame["video_id"].values[0]}.avi')
             frame = get_frame_from_video(path_video, int(df_video_frame["frame_id"].values[0]))
+            if frame is None:
+                raise RuntimeError("Frame não encontrado\n\t"
+                                   f"Frame: {video_frame}\n\t"
+                                   f"Video Path: {path_video}")
             h, w, _ = frame.shape
             pC2_1, pC4_1 = load_points(df_video_frame["file_path"].values[0], "Results.csv")
             pC2_2, pC4_2 = load_points(df_video_frame["file_path"].values[1], "Results.csv")
@@ -304,10 +314,10 @@ def metric_coherence_points(df, folder_video):
             row["labeler_2"] = df_video_frame["labeler"].values[1]
             row["video_frame"] = video_frame
             rows.append(row)
-        
+
         elif n_labels > 2:
             print(f"Número de Rotuladores maior que dois para {video_frame}")
-    
+
     return pd.DataFrame(rows)
 
 # Métricas para Máscaras em um mesmo frame
@@ -330,7 +340,6 @@ def metric_coherence_masks(df):
         n_labels = df_video_frame["has_mask"].values.sum()
 
         if n_labels == 2:
-            
 
             # carregar máscaras
             mask1 = cv2.imread(os.path.join(df_video_frame["file_path"].values[0], "Mask.tif"))
@@ -377,10 +386,10 @@ def plot_comparison(df, cols):
 
 def get_annotations(dfDados, dfMetric, col_metric, videos_dir, threshold, op=operator.ge, dtype="points"):
     dfBad = dfMetric.loc[op(dfMetric[col_metric], threshold)]
-    
+
     for video_frame in dfBad["video_frame"]:
         dfDadosBad = dfDados.loc[dfDados["video_frame"] == video_frame].reset_index()
-        
+
         if dtype == "points":
             plot_coherence_points(dfDadosBad, videos_dir)
         else:
@@ -391,7 +400,7 @@ def get_annotations(dfDados, dfMetric, col_metric, videos_dir, threshold, op=ope
 def plot_metric_matrix(dfMetric, list_col):
     # Invariante a ordem dos rotuladores
     dfMetric[["a1", "a2"]] = np.sort(dfMetric[["labeler_1", "labeler_2"]], axis=1)
-    
+
     fig, ax = plt.subplots(1, len(list_col), figsize = (len(list_col)*6, 5))
     for i, col in enumerate(list_col):
         df_mean = (

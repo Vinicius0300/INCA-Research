@@ -1,7 +1,7 @@
 from src.data_extraction.patients import load_patients_metadata_from_csv
 from src.data_extraction.labels import get_label_metadata
 from src.data_extraction.attributions import get_attributions_metadata
-from src.utils import get_script_relative_path, get_project_root_directory
+from src.utils import get_project_root_directory
 
 import os
 from typing import Optional
@@ -276,34 +276,34 @@ def create_video_frame_df(
     Create labeled frames metadata DataFrame from the given path by extracting label and atribution metadata.
 
     Parameters:
-        videos_dir (str): 
+        videos_dir (str):
             Path to the directory containing video files. Video files are expected to be named as '{video_id}.avi'.
 
-        labels_dir (str): 
+        labels_dir (str):
             Path to the directory containing label folders (and atribution files for convention). Expect 2 type of artifacts:
                 1. batch folders (e.g., batch-1, batch-2, etc) containing labeler folders with label excels inside.
                 2. attributions excels named as 'attributions-{batch}.xlsx' containing all attributes video_frame for the respective batch.
-        
+
         attributions_dir (Optional[str]):
             Path to the directory containing attributions files. If None, it defaults to labels_dir.
-        
+
         patients_metadata_path (str):
             Path to the patients metadata CSV file. If None, it defaults to '../data/metadados/patients_metadata.csv'.
             If the file does not exist, please generate it using the 'patients.py' script.
-        
-        batch (Optional[list[str]]): 
+
+        batch (Optional[list[str]]):
             List of batches to consider for the split. If None, all batches are considered. For example, ['1', '2', '4'] will consider only the batches 1, 2, and 4.
-        
-        labeler (Optional[list[str]]): 
+
+        labeler (Optional[list[str]]):
             List of labelers to consider for the split. If None, all labelers are considered. For example, ['VC', 'CS'] will consider only the labelers VC and CS.
-        
-        labeler_filter_criteria (str): 
+
+        labeler_filter_criteria (str):
             Criteria to filter labelers. It can be 'union' or 'intersection'. Default to 'intersection'. 
                 For 'intersection', only frames labeled by all specified labelers are considered. 
                     Eg. if labeler=['VC', 'CS'] and labeler_filter_criteria='intersection', only frames labeled by both VC and CS will be considered.
                 For 'union', frames labeled by at least one of the specified labelers are considered
                     Eg. if labeler=['VC', 'CS'] and labeler_filter_criteria='union', only frames labeled by either VC or CS will be considered.
-        
+
         target (str):
             The labeling target. It can be either 'mask' or 'points'. Default to 'mask'.
 

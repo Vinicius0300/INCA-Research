@@ -1,9 +1,8 @@
 import pandas as pd
 import torch
 import torch.nn as nn
-import torch.optim as optim
 from torch.utils.data import DataLoader
-from typing import Dict, List, Tuple, Callable
+from typing import Dict, List, Tuple
 
 from src.training.config import TrainingConfig
 from src.training.loss import LossCalculator

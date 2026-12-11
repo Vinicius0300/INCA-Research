@@ -1,10 +1,8 @@
 from typing import Optional
-import argparse
 import os
 import pandas as pd
 import re
 
-from src.utils import get_script_relative_path, get_project_root_directory
 
 
 def get_attributions_metadata(

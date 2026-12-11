@@ -1,6 +1,6 @@
 """
-label_editor.py
-===============
+label_correction.py
+===================
 Aplicação interativa (napari) para re-rotulagem de frames de vídeos médicos (.avi).
 
 Integra-se com o pipeline de revisão existente recebendo dois DataFrames:
@@ -9,7 +9,7 @@ Integra-se com o pipeline de revisão existente recebendo dois DataFrames:
 
 Uso
 ---
-    from label_editor import run_label_editor
+    from src.labeling.label_correction import run_label_editor
 
     run_label_editor(
         review_csv_path          = "revisao_rotulador1.csv",
@@ -39,7 +39,6 @@ Funções externas esperadas (imports de responsabilidade do chamador)
 from __future__ import annotations
 
 import os
-import shutil
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -47,6 +46,7 @@ from typing import Optional
 import cv2
 import napari
 import numpy as np
+from src.video import get_frame_from_video  # frame_id começa em 1
 from src.target.points import load_points
 try:
     from IPython import get_ipython as _get_ipython
@@ -54,17 +54,7 @@ except ImportError:
     _get_ipython = None
 import pandas as pd
 import tifffile
-from napari.qt.threading import create_worker
-from qtpy.QtWidgets import (
-    QHBoxLayout,
-    QLabel,
-    QMessageBox,
-    QPushButton,
-    QSizePolicy,
-    QVBoxLayout,
-    QWidget,
-    QSlider,
-)
+from qtpy.QtWidgets import QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget, QSlider
 from qtpy.QtCore import Qt
 
 
@@ -113,20 +103,6 @@ def points_to_bbox(p1: np.ndarray, p2: np.ndarray) -> tuple[float, float, float,
     angle = round(angle, 3)
 
     return bx, by, w, h, angle
-
-
-def get_frame_from_video(path_video: str, frame_id: int) -> np.ndarray:
-    """Extrai um frame de um vídeo .avi.
-
-    Retorna array HxWxC (BGR) ou HxW (grayscale).
-    """
-    cap = cv2.VideoCapture(path_video)
-    cap.set(cv2.CAP_PROP_POS_FRAMES, frame_id)
-    ret, frame = cap.read()
-    cap.release()
-    if not ret:
-        raise RuntimeError(f"Não foi possível ler frame {frame_id} de {path_video}")
-    return frame  # BGR
 
 
 # ---------------------------------------------------------------------------
@@ -575,6 +551,8 @@ class LabelEditorApp:
 
         # Frame do vídeo
         frame_bgr = get_frame_from_video(video_path, frame_id)
+        if frame_bgr is None:
+            raise RuntimeError(f"Não foi possível ler frame {frame_id} de {video_path}")
         frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
 
         points = None
@@ -955,7 +933,7 @@ def run_label_editor(
     Exemplo
     -------
     >>> import pandas as pd
-    >>> from label_editor import run_label_editor
+    >>> from src.labeling.label_correction import run_label_editor
     >>>
     >>> metadata = pd.read_csv("metadata.csv")
     >>> df_final = run_label_editor(

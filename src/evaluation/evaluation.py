@@ -3,7 +3,7 @@ import pandas as pd
 from tqdm import tqdm
 import matplotlib.pyplot as plt
 import torch
-from typing import Dict, Callable
+from typing import Dict
 from scipy.stats import pearsonr
 
 from src.training.config import TrainingConfig

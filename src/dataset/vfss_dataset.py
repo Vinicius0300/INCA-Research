@@ -1,21 +1,14 @@
 import os
 import pandas as pd
-from PIL import Image
 import numpy as np
 import cv2
 import matplotlib.pyplot as plt
 import albumentations as A
-from albumentations.pytorch import ToTensorV2
 
-from torch.utils.data import Dataset
-import torchvision.transforms.functional as TF
-import torchvision.transforms as T
 import torch
 
-from src.utils import load_points
 from src.target.heatmap import generate_heatmap_from_points
 from src.target.roi import generate_roi_from_points
-from src.utils import get_script_relative_path, get_project_root_directory
 
 # Classe que trabalha com ROI, Heatmaps e Pontos
 class VFSSImageDataset():

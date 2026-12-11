@@ -1,7 +1,4 @@
 import torch
-import numpy as np
-import torch.nn.functional as F
-import torchvision.transforms as T
 
 def generate_heatmap_from_points(points, orig_size, sigma=10):
 
