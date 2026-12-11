@@ -54,6 +54,9 @@ def get_label_metadata(
         "has_points": [],
     }
 
+    # Normaliza o separador ("data/rotulos/" -> "data\\rotulos" no Windows), pois o padrão abaixo usa os.sep
+    path_to_labels = os.path.normpath(path_to_labels)
+
     i = 0
     for root, dirs, files in os.walk(path_to_labels):
         # /batch_1/VR/v45_f11

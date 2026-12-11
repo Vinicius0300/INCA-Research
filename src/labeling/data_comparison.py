@@ -1,6 +1,8 @@
 import pandas as pd
 import os
 import numpy as np
+import random
+import torch
 import math
 import matplotlib.pyplot as plt
 from scipy import stats
@@ -8,7 +10,7 @@ import cv2
 import operator
 import seaborn as sns
 
-from src.video import get_frame_from_video
+from src.create_folders import get_frame_from_video
 from src.target.points import load_points
 
 
@@ -43,10 +45,6 @@ def check_point_position(video_frame, label_folder, video_folder, video_id, fram
     path_video = os.path.join(video_folder, f"{video_id}.avi")
 
     frame = get_frame_from_video(path_video, int(frame_id))
-    if frame is None:
-        raise RuntimeError("Frame não encontrado\n\t"
-                           f"Frame: {video_frame}\n\t"
-                           f"Video Path: {path_video}")
     points = load_points(label_folder, "Results.csv")
     h, w, _ = frame.shape
 
@@ -163,10 +161,6 @@ def plot_coherence_points(df_video_frame, video_folder, output_folder = ""):
 
     path_video = os.path.join(video_folder, f"{video_id}.avi")
     frame = get_frame_from_video(path_video, int(frame_id))
-    if frame is None:
-        raise RuntimeError("Frame não encontrado\n\t"
-                           f"Frame: {video_frame}\n\t"
-                           f"Video Path: {path_video}")
 
     fig, ax = plt.subplots(1,n_rotuladores+1, figsize=(5*(n_rotuladores+1),5))
 
@@ -225,10 +219,6 @@ def plot_coherence_masks(df_video_frame, video_folder, output_dir = "", alpha=0.
 
     path_video = os.path.join(video_folder, f"{video_id}.avi")
     frame = get_frame_from_video(path_video, int(frame_id))
-    if frame is None:
-        raise RuntimeError("Frame não encontrado\n\t"
-                           f"Frame: {video_frame}\n\t"
-                           f"Video Path: {path_video}")
 
     fig, ax = plt.subplots(1, n_rotuladores + 1, figsize=(5 * (n_rotuladores + 1), 5))
 
@@ -299,10 +289,6 @@ def metric_coherence_points(df, folder_video):
             row = {}
             path_video = os.path.join(folder_video, f'{df_video_frame["video_id"].values[0]}.avi')
             frame = get_frame_from_video(path_video, int(df_video_frame["frame_id"].values[0]))
-            if frame is None:
-                raise RuntimeError("Frame não encontrado\n\t"
-                                   f"Frame: {video_frame}\n\t"
-                                   f"Video Path: {path_video}")
             h, w, _ = frame.shape
             pC2_1, pC4_1 = load_points(df_video_frame["file_path"].values[0], "Results.csv")
             pC2_2, pC4_2 = load_points(df_video_frame["file_path"].values[1], "Results.csv")

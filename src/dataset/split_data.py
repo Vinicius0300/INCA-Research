@@ -80,6 +80,8 @@ def split_data_k_fold(video_frame_df, test_size=0.2, n_folds=5, random_state=42)
         'video_path',
         'target_dir'
     ]
+    # 'keypoints' só existe quando o DataFrame vem do treino (config.py adiciona via load_points)
+    desired_columns = [col for col in desired_columns if col in video_frame_df.columns]
     video_frame_split = {}
 
     video_frame_split['video_frame_df'] = video_frame_df
